@@ -22,7 +22,6 @@ Mini SOC est un tableau de bord local qui surveille en continu les connexions r�
 
 ### Captures d’écran
 
-Ajoute tes images dans `assets/screenshots/` puis elles s’afficheront automatiquement ici :
 
 ![Dashboard](assets/screenshots/dashboard.png)
 ![Active Connections](assets/screenshots/active-connections.png)
@@ -148,7 +147,6 @@ Mini SOC is a local dashboard that continuously monitors the machine’s network
 
 ### Screenshots
 
-Add your images in `assets/screenshots/` and they will be rendered here:
 
 ![Dashboard](assets/screenshots/dashboard.png)
 ![Active Connections](assets/screenshots/active-connections.png)
