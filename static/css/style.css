@@ -52,6 +52,20 @@ body::after{
   background:linear-gradient(90deg,var(--accent),var(--accent2));
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
 }
+.header .header-meta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.header .os-indicator{
+  padding:4px 10px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:rgba(0,184,255,.08);
+  color:var(--accent2);
+  font-size:.75rem;
+  letter-spacing:.4px;
+}
 .header .clock{color:var(--accent);font-size:.95rem}
 
 .top-nav{
@@ -423,6 +437,7 @@ tr:hover td{background:rgba(0,255,170,.04)}
   .stats-row{grid-template-columns:repeat(2,1fr)}
   .charts-row{grid-template-columns:1fr}
   .header{flex-direction:column;gap:8px}
+  .header .header-meta{width:100%;justify-content:space-between}
   .top-nav{padding:10px 16px}
   #connections-section,
   #incidents-section,

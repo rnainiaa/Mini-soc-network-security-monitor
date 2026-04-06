@@ -31,6 +31,7 @@ const el = {
   search:     $("#searchBox"),
   filter:     $("#filterLevel"),
   clock:      $("#clock"),
+  osIndicator: $("#osIndicator"),
   connPrev:   $("#connPrev"),
   connNext:   $("#connNext"),
   connPage:   $("#connPageInfo"),
@@ -194,6 +195,25 @@ function qs(params) {
     sp.set(k, String(v));
   }
   return sp.toString();
+}
+
+function setSystemIndicator(system) {
+  if (!el.osIndicator) return;
+  const osName = system && system.os ? system.os : "Unknown";
+  const mode = system && system.collector_mode ? system.collector_mode : "unknown";
+  let modeLabel = "Mode: Inconnu";
+  if (mode === "psutil") modeLabel = "Mode: Native (psutil)";
+  else if (mode === "netstat") modeLabel = "Mode: Compatibilité (netstat)";
+  el.osIndicator.textContent = `OS: ${osName} · ${modeLabel}`;
+}
+
+async function refreshSystemIndicator() {
+  try {
+    const data = await fetchJSON("/api/status");
+    setSystemIndicator(data && data.system ? data.system : null);
+  } catch (e) {
+    setSystemIndicator(null);
+  }
 }
 
 function setActiveNav(targetId) {
@@ -577,6 +597,8 @@ async function refreshIncidents() {
 
 // ────────────── Socket.IO handler ──────────────────────────
 socket.on("update", (data) => {
+  setSystemIndicator(data && data.system ? data.system : null);
+
   // Stats
   el.scan.textContent       = data.scan_number;
   el.total.textContent      = data.stats.total;
@@ -688,6 +710,7 @@ if (el.incNext) {
 // ────────────── Connexion feedback ─────────────────────────
 socket.on("connect", () => {
   console.log("✅ Connected to Mini SOC backend");
+  refreshSystemIndicator();
   refreshConnections();
   refreshIncidents();
 });
@@ -696,3 +719,4 @@ socket.on("disconnect", () => {
 });
 
 initTopNav();
+refreshSystemIndicator();

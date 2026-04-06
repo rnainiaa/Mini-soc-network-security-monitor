@@ -8,6 +8,7 @@ import os
 import time
 import logging
 import threading
+import platform
 import queue
 import ipaddress
 from datetime import datetime, timezone, timedelta
@@ -35,7 +36,7 @@ from config import (
     PHASE2_FANOUT_DISTINCT_IP_THRESHOLD,
     PHASE2_NEW_DEST_WINDOW_DAYS,
 )
-from modules.network_parser import parse_netstat
+from modules.network_parser import parse_netstat, get_collection_mode
 from modules.enrichment import enrich_ips
 from modules.detector import detect_threats
 from modules.scorer import calculate_risk_scores
@@ -114,6 +115,10 @@ def _prepare_dashboard(connections, ts_full: str | None = None):
     return {
         "timestamp":   ts_value,
         "scan_number": scan_count,
+        "system": {
+            "os": platform.system() or "Unknown",
+            "collector_mode": get_collection_mode(),
+        },
         "connections":  conn_list,
         "stats": {
             "total": total, "safe": safe,
@@ -539,6 +544,10 @@ def api_status():
     with _lock:
         return jsonify({
             "status": "running",
+            "system": {
+                "os": platform.system() or "Unknown",
+                "collector_mode": get_collection_mode(),
+            },
             "scan_count": scan_count,
             "connections": len(current_connections),
             "alerts": len(alert_history),
@@ -551,6 +560,10 @@ def api_health():
         {
             "ok": True,
             "ts": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+            "system": {
+                "os": platform.system() or "Unknown",
+                "collector_mode": get_collection_mode(),
+            },
             "phase2": {
                 "enabled": bool(PHASE2_ENABLE),
                 "beacon_window_min": int(PHASE2_BEACON_WINDOW_MIN),

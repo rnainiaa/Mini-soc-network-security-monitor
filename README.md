@@ -4,11 +4,11 @@
 
 ## Français
 
-Mini SOC est un tableau de bord local qui surveille en continu les connexions réseau de la machine (via `netstat -ano`), enrichit les IP publiques (pays/ASN/organisation/hostname), calcule un score de risque, et affiche le tout en temps réel.
+Mini SOC est un tableau de bord local qui surveille en continu les connexions réseau de la machine (Windows et Linux), enrichit les IP publiques (pays/ASN/organisation/hostname), calcule un score de risque, et affiche le tout en temps réel.
 
 ### Fonctionnalités
 
-- Scan périodique des connexions (Windows) avec `netstat -ano`
+- Scan périodique cross-platform des connexions (Windows + Linux) via `psutil`
 - Barre de navigation sticky en haut (Dashboard / Active Connections / Incidents / Real-Time Alerts) avec scroll fluide et section active
 - Table live des connexions (IP/port/état/processus/PID)
 - Enrichissement IP publiques (GeoIP + ASN + Org) via ip-api.com + reverse DNS
@@ -30,14 +30,8 @@ Mini SOC est un tableau de bord local qui surveille en continu les connexions r�
 
 ### Prérequis
 
-- Windows (le parsing actuel est basé sur la sortie de `netstat -ano` Windows)
+- Windows ou Linux
 - Python 3.10+ (testé sur Python 3.13)
-
-### Compatibilité Linux (état actuel)
-
-- Le frontend, Flask et SQLite fonctionnent sur Linux.
-- La collecte réseau actuelle est implémentée pour Windows (`netstat -ano` + fallback `tasklist`).
-- Pour un support Linux complet de la collecte, il faut adapter `modules/network_parser.py` (ex: via `psutil.net_connections()` ou parser `ss`/`netstat` Linux).
 
 ### Installation
 
@@ -129,11 +123,11 @@ Ce projet est prévu pour une utilisation locale (lab/learning). Le serveur affi
 
 ## English
 
-Mini SOC is a local dashboard that continuously monitors the machine’s network connections (via `netstat -ano`), enriches public IPs (country/ASN/organization/hostname), computes a risk score, and displays everything in real time.
+Mini SOC is a local dashboard that continuously monitors the machine’s network connections (Windows and Linux), enriches public IPs (country/ASN/organization/hostname), computes a risk score, and displays everything in real time.
 
 ### Features
 
-- Periodic connection scan (Windows) using `netstat -ano`
+- Cross-platform periodic connection scan (Windows + Linux) using `psutil`
 - Sticky top navigation bar (Dashboard / Active Connections / Incidents / Real-Time Alerts) with smooth scroll and active section state
 - Live connections table (IP/port/state/process/PID)
 - Public IP enrichment (GeoIP + ASN + Org) via ip-api.com + reverse DNS
@@ -155,28 +149,8 @@ Mini SOC is a local dashboard that continuously monitors the machine’s network
 
 ### Requirements
 
-- Windows (current parsing is based on Windows `netstat -ano` output)
+- Windows or Linux
 - Python 3.10+ (tested on Python 3.13)
-
-### Linux compatibility (current status)
-
-
-
-
-
-
-
-
-
-
-
-
-
-.
-
-- Frontend, Flask, and SQLite run on Linux.
-- The current network collector is Windows-oriented (`netstat -ano` + `tasklist` fallback).
-- For full Linux collection support, `modules/network_parser.py` must be adapted (for example using `psutil.net_connections()` or Linux `ss`/`netstat` parsing).
 
 ### Install
 
