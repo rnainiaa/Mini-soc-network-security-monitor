@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>🛡️ Mini SOC — Network Security Monitor</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+
+  <!-- Chart.js 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <!-- Socket.IO client -->
+  <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="header">
+  <h1>🛡️ MINI SOC &mdash; Network Security Monitor</h1>
+  <span class="clock" id="clock"></span>
+</header>
+
+<nav class="top-nav" id="topNav">
+  <a class="nav-btn active" href="#dashboard-section">Dashboard</a>
+  <a class="nav-btn" href="#connections-section">Active Connections</a>
+  <a class="nav-btn" href="#incidents-section">Incidents</a>
+  <a class="nav-btn" href="#alerts-section">Real-Time Alerts</a>
+</nav>
+
+<!-- ═══════════ STATS ═══════════ -->
+<section class="stats-row section-anchor" id="dashboard-section">
+  <div class="stat-card scan">
+    <div class="label">Scan #</div>
+    <div class="value" id="st-scan">0</div>
+  </div>
+  <div class="stat-card total">
+    <div class="label">Connections</div>
+    <div class="value" id="st-total">0</div>
+  </div>
+  <div class="stat-card safe">
+    <div class="label">🟢 Safe</div>
+    <div class="value" id="st-safe">0</div>
+  </div>
+  <div class="stat-card suspicious">
+    <div class="label">🟡 Suspicious</div>
+    <div class="value" id="st-suspicious">0</div>
+  </div>
+  <div class="stat-card malicious">
+    <div class="label">🔴 Malicious</div>
+    <div class="value" id="st-malicious">0</div>
+  </div>
+</section>
+
+<!-- ═══════════ CHARTS ═══════════ -->
+<section class="content">
+  <div class="charts-row">
+
+    <div class="chart-card">
+      <h3>📊 Risk distribution</h3>
+      <canvas id="chartRisk"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>🌍 Connections by country</h3>
+      <canvas id="chartCountry"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>📈 Timeline (live)</h3>
+      <canvas id="chartTimeline"></canvas>
+    </div>
+
+  </div>
+
+  <!-- ═══════════ TABLE ═══════════ -->
+  <div class="table-wrap section-anchor" id="connections-section">
+    <h3>🔗 Active connections</h3>
+
+    <div class="filter-bar">
+      <input type="text" id="searchBox" placeholder="🔎  Filter by IP, country, process…">
+      <select id="filterLevel">
+        <option value="all">All levels</option>
+        <option value="Safe">🟢 Safe</option>
+        <option value="Suspicious">🟡 Suspicious</option>
+        <option value="Malicious">🔴 Malicious</option>
+      </select>
+    </div>
+
+    <div class="pager">
+      <button id="connPrev" type="button">◀</button>
+      <div class="pager-info" id="connPageInfo">0–0 / 0</div>
+      <button id="connNext" type="button">▶</button>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Risk</th>
+            <th>Score</th>
+            <th>Remote IP</th>
+            <th>Port</th>
+            <th>Protocol</th>
+            <th>State</th>
+            <th>Country</th>
+            <th>Organization</th>
+            <th>ASN</th>
+            <th>Hostname</th>
+            <th>Process</th>
+            <th>PID</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="connBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="table-wrap section-anchor" id="incidents-section">
+    <h3>🚨 Incidents (alert-first)</h3>
+
+    <div class="filter-bar">
+      <input type="text" id="incSearchBox" placeholder="🔎  Filter by IP, ASN, process…">
+      <input type="text" id="incOwnerBox" placeholder="👤 Owner">
+      <select id="incStatus">
+        <option value="all">All</option>
+        <option value="open">Open</option>
+        <option value="triaged">Triaged</option>
+        <option value="in-progress">In progress</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+
+    <div class="pager">
+      <button id="incPrev" type="button">◀</button>
+      <div class="pager-info" id="incPageInfo">0–0 / 0</div>
+      <button id="incNext" type="button">▶</button>
+    </div>
+
+    <div class="incidents-scroll" id="incidentsList"></div>
+  </div>
+
+  <!-- ═══════════ ALERTS ═══════════ -->
+  <div class="alerts-panel section-anchor" id="alerts-section">
+    <h3><span class="pulse"></span> Real-time alerts</h3>
+    <div class="alerts-scroll" id="alertsList"></div>
+  </div>
+</section>
+
+<!-- ═══════════ NOTIFICATION SOUND (optional) ═══════════ -->
+<audio id="alertSound" preload="auto">
+  <!-- petit bip généré dynamiquement en JS si nécessaire -->
+</audio>
+
+<div class="drawer" id="incidentDrawer" aria-hidden="true">
+  <div class="drawer-card">
+    <div class="drawer-head">
+      <div class="drawer-title" id="drawerTitle">Incident</div>
+      <button type="button" class="drawer-close" id="drawerClose">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-row">
+        <label>Status</label>
+        <select id="drawerStatus">
+          <option value="open">open</option>
+          <option value="triaged">triaged</option>
+          <option value="in-progress">in-progress</option>
+          <option value="closed">closed</option>
+        </select>
+      </div>
+      <div class="drawer-row">
+        <label>Owner</label>
+        <input type="text" id="drawerOwner" placeholder="analyst">
+      </div>
+      <div class="drawer-row">
+        <label>Tags</label>
+        <input type="text" id="drawerTags" placeholder="ex: phishing, vpn, beaconing">
+      </div>
+      <div class="drawer-row">
+        <label>Use case</label>
+        <div id="drawerUseCase">—</div>
+      </div>
+      <div class="drawer-row">
+        <label>Sev/Conf</label>
+        <div id="drawerSevConf">—</div>
+      </div>
+      <div class="drawer-row">
+        <label>Actions</label>
+        <div id="drawerActions">—</div>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" id="drawerSave">Save</button>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-subtitle">Notes / comments</div>
+        <div class="drawer-comments" id="drawerComments"></div>
+        <div class="drawer-row">
+          <label>Comment</label>
+          <textarea id="drawerCommentBody" rows="3" placeholder="Add a note..."></textarea>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" id="drawerAddComment">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- JS -->
+<script src="{{ url_for('static',filename='js/dashboard.js') }}"></script>
+</body>
+</html>
